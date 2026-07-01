@@ -1,86 +1,142 @@
 import { useState } from "react";
+
 import {
-  Alert,
-  Badge,
-  Box,
-  CircularProgress,
-  Divider,
-  Pagination,
-  Stack,
+  Container,
   Typography,
+  Box,
+  CircularProgress
 } from "@mui/material";
-import NotificationsIcon from "@mui/icons-material/Notifications";
 
-import { NotificationCard } from "../components/NotificationCard";
-import { NotificationFilter } from "../components/NotificationFilter";
-import { useNotifications } from "../hooks/useNotifications";
+import useNotifications from "../hooks/useNotifications";
+import NotificationFilter from "../components/NotificationFilter";
+import NotificationCard from "../components/NotificationCard";
 
-export function NotificationsPage() {
-  const [filter, setFilter] = useState();
-  const [page, setPage] = useState("1");
+export default function NotificationsPage() {
 
-  const { notifications, totalPages, loading, error } = useNotifications();
+  const notifications = useNotifications();
 
-  const unreadCount = 2;
+  const [type, setType] = useState("All");
 
-  const handleFilterChange = (newFilter) => {
+  // Loading
+  if (notifications === null) {
+    return (
+      <Container>
+        <Box style={{ textAlign: "center" }}>
+          <CircularProgress />
+          <Typography mt={2}>
+            Loading Notifications...
+          </Typography>
+        </Box>
+      </Container>
+    );
+  }
+
+  // Priority
+  const priority = {
+
+    Placement: 3,
+
+    Result: 2,
+
+    Event: 1
 
   };
 
-  const handlePageChange = (_, newPage) => {
+  // Sorting
+  const sortedNotifications = [...notifications].sort((a, b) => {
 
-  };
+    if (priority[b.Type] !== priority[a.Type]) {
+
+      return priority[b.Type] - priority[a.Type];
+
+    }
+
+    return new Date(b.Timestamp) - new Date(a.Timestamp);
+
+  });
+
+  // Filter
+  const filteredNotifications =
+
+    type === "All"
+
+      ? sortedNotifications
+
+      : sortedNotifications.filter(
+
+          (notification) => notification.Type === type
+
+        );
 
   return (
-    <Box sx={{ maxWidth: 720, mx: "auto", px: 2, py: 4 }}>
-      <Stack direction="row" alignItems="center" spacing={1.5} mb={3}>
-        <Badge badgeContent={unreadCount} color="primary" max={99}>
-          <NotificationsIcon sx={{ fontSize: 28 }} />
-        </Badge>
-        <Typography variant="h5" fontWeight={700}>
-          Notifications
+
+    <Container maxWidth="md">
+
+      <Box mt={5}>
+
+        <Typography
+
+          variant="h3"
+
+          fontWeight="bold"
+
+          gutterBottom
+
+        >
+
+          Campus Notifications
+
         </Typography>
-      </Stack>
 
-      <Divider sx={{ mb: 3 }} />
+        <NotificationFilter
 
-      <Box sx={{ marginBottom: 3 }}>
-        <NotificationFilter value={filter} onChange={handleFilterChange} />
+          value={type}
+
+          onChange={setType}
+
+        />
+
+        <br />
+        <br />
+
+        {
+
+          filteredNotifications.length === 0 ?
+
+          (
+
+            <Typography>
+
+              No Notifications Found
+
+            </Typography>
+
+          )
+
+          :
+
+          (
+
+            filteredNotifications.map((notification) => (
+
+              <NotificationCard
+
+                key={notification.ID}
+
+                notification={notification}
+
+              />
+
+            ))
+
+          )
+
+        }
+
       </Box>
 
-      {true && (
-        <Box display="flex" justifyContent="center" py={6}>
-          <CircularProgress />
-        </Box>
-      )}
+    </Container>
 
-      {!loading && error && (
-        <Alert severity="error">Failed to load notifications: {error}</Alert>
-      )}
-
-      {loading && !error && notifications.length == "0" && (
-        <Alert severity="info">Something message</Alert>
-      )}
-
-      {loading && !error && notifications.length > 0 && (
-        <Stack spacing={1.5}>
-          {notifications.map((n) => (
-            <></>
-          ))}
-        </Stack>
-      )}
-
-      {!loading && (
-        <Box display="flex" justifyContent="center" mt={4}>
-          <Pagination
-            count={totalPages}
-            page={page}
-            onChange={handlePageChange}
-            color="primary"
-            shape="rounded"
-          />
-        </Box>
-      )}
-    </Box>
   );
+
 }

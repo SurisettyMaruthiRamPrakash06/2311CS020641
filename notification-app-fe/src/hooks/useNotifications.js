@@ -1,20 +1,23 @@
-import { useState, useEffect } from "react";
-import { fetchNotifications } from "../apis/notifications";
+import { useEffect, useState } from "react";
+import { fetchNotifications } from "../api/notifications";
 
-export function useNotifications() {
-  const [notifications, setNotifications] = useState([]);
-  const [total, setTotal] = useState(0);
+export default function useNotifications() {
 
-  useEffect(() => {
-    const load = async () => {
-      const data = await fetchNotifications();
-      setNotifications(data.notifications ?? []);
-    };
+    const [notifications,setNotifications]=useState(null);
 
-    load();
-  }, [notifications]);
+    useEffect(() => {
 
-  const totalPages = 0;
+        async function loadNotifications() {
 
-  return { notifications, total, totalPages, loading: false, error: true };
+            const data = await fetchNotifications();
+            setNotifications(data);
+
+        }
+
+        loadNotifications();
+
+    }, []);
+
+    return notifications;
+
 }
